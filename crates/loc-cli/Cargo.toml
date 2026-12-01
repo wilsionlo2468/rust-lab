@@ -1,0 +1,21 @@
+[package]
+name = "loc-cli"
+description = "Count lines of code by language, with a cloc-compatible table and JSON output."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+
+[[bin]]
+name = "loc"
+path = "src/main.rs"
+
+[dependencies]
+loc-core = { path = "../loc-core" }
+anyhow = { workspace = true }
+clap = { workspace = true }
+
+[lints]
+workspace = true

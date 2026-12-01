@@ -1,0 +1,20 @@
+[package]
+name = "loc-core"
+description = "Count blank, comment and code lines across a directory tree, per language."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+
+keywords = ["cloc", "tokei", "lines-of-code", "statistics", "loc"]
+categories = ["development-tools", "command-line-utilities"]
+
+[dependencies]
+serde = { workspace = true }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+
+[lints]
+workspace = true

@@ -1,0 +1,21 @@
+[package]
+name = "layered-config"
+description = "Layered configuration loader: defaults, files, environment variables and CLI flags merged into one typed struct."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+
+keywords = ["config", "configuration", "settings", "env", "toml"]
+categories = ["config", "parsing"]
+
+[dependencies]
+serde = { workspace = true }
+serde_json = { workspace = true }
+toml = { workspace = true }
+thiserror = { workspace = true }
+
+[lints]
+workspace = true

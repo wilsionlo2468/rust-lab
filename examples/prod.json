@@ -1,0 +1,5 @@
+{
+  "name": "my-service-prod",
+  "server": { "port": 9000 },
+  "db": { "host": "db.internal" }
+}

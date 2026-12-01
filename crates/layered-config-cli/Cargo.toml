@@ -1,0 +1,23 @@
+[package]
+name = "layered-config-cli"
+description = "Thin CLI around layered-config: prints the resolved configuration and where each layer came from."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+
+[[bin]]
+name = "lcfg"
+path = "src/main.rs"
+
+[dependencies]
+layered-config = { path = "../layered-config" }
+anyhow = { workspace = true }
+clap = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+
+[lints]
+workspace = true

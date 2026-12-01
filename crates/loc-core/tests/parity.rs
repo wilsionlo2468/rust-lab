@@ -57,6 +57,16 @@ fn init_repo(dir: &Path) {
     run(&["init", "-q"]);
 }
 
+/// Normalise separators so assertions work on Windows too.
+///
+/// Paths from a filesystem walk use the OS separator (`\` on Windows), while
+/// paths built from `git ls-files` output keep `/`. Comparing raw strings would
+/// make these tests fail on Windows for reasons unrelated to the behaviour under
+/// test.
+fn slash(path: &str) -> String {
+    path.replace('\\', "/")
+}
+
 #[test]
 fn git_info_exclude_is_honoured() {
     // A real repository ignored its agent worktrees in `.git/info/exclude`
@@ -80,7 +90,7 @@ fn git_info_exclude_is_honoured() {
     let paths: Vec<String> = report
         .files
         .iter()
-        .map(|file| file.path.display().to_string())
+        .map(|file| slash(&file.path.display().to_string()))
         .collect();
     assert_eq!(paths, vec!["src/main.rs"], "got {paths:?}");
 
@@ -115,7 +125,7 @@ fn git_ls_files_mode_matches_git_exactly() {
     let mut got: Vec<String> = report
         .files
         .iter()
-        .map(|file| file.path.display().to_string())
+        .map(|file| slash(&file.path.display().to_string()))
         .collect();
     got.sort();
 

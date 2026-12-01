@@ -48,6 +48,16 @@ fn main() {
 /* single line block */
 "##;
 
+/// Normalise separators so assertions work on Windows too.
+///
+/// A filesystem walk yields OS-separated paths (`\\` on Windows), while the
+/// expected values in these tests use forward slashes. Without this, every
+/// path assertion below fails on Windows for a reason unrelated to the
+/// behaviour being tested.
+fn slash(path: &str) -> String {
+    path.replace('\\', "/")
+}
+
 #[test]
 fn torture_file_counts_exactly() {
     let dir = tempdir("torture");
@@ -227,7 +237,7 @@ fn gitignore_auto_mode_applies_rules_in_a_repo() {
     let mut counted: Vec<String> = report
         .files
         .iter()
-        .map(|file| file.path.display().to_string())
+        .map(|file| slash(&file.path.display().to_string()))
         .collect();
     counted.sort();
 
@@ -255,7 +265,7 @@ fn no_gitignore_counts_ignored_files() {
     let paths: Vec<String> = report
         .files
         .iter()
-        .map(|file| file.path.display().to_string())
+        .map(|file| slash(&file.path.display().to_string()))
         .collect();
     assert!(paths.contains(&"bundle.min.js".to_string()));
     assert!(paths.contains(&"src/other.min.js".to_string()));
@@ -293,7 +303,7 @@ fn gitignore_ancestors_are_loaded_when_scanning_a_subdirectory() {
     let paths: Vec<String> = report
         .files
         .iter()
-        .map(|file| file.path.display().to_string())
+        .map(|file| slash(&file.path.display().to_string()))
         .collect();
 
     assert_eq!(paths.len(), 2, "got {paths:?}");

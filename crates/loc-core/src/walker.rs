@@ -116,6 +116,15 @@ impl Default for Options {
     }
 }
 
+/// Normalise a path for substring matching against user patterns.
+///
+/// Users type forward slashes (`--include src/api`) on every platform, but on
+/// Windows a path renders as `src\api`. Normalising here means the same pattern
+/// works everywhere instead of silently matching nothing.
+fn matchable(path: &Path) -> String {
+    path.to_string_lossy().replace('\\', "/")
+}
+
 impl Options {
     fn is_excluded_dir(&self, name: &str) -> bool {
         let builtin = !self.no_default_excludes && DEFAULT_EXCLUDES.contains(&name);
@@ -127,7 +136,7 @@ impl Options {
             && self
                 .exclude_paths
                 .iter()
-                .any(|pattern| path.to_string_lossy().contains(pattern.as_str()))
+                .any(|pattern| matchable(path).contains(&pattern.replace('\\', "/")))
     }
 
     fn passes_include_filter(&self, path: &Path) -> bool {
@@ -135,7 +144,7 @@ impl Options {
             && !self
                 .include_patterns
                 .iter()
-                .any(|pattern| path.to_string_lossy().contains(pattern.as_str()))
+                .any(|pattern| matchable(path).contains(&pattern.replace('\\', "/")))
         {
             return false;
         }
@@ -754,6 +763,11 @@ mod tests {
         dir
     }
 
+    /// Normalise separators so assertions work on Windows too.
+    fn slash(path: &Path) -> String {
+        path.to_string_lossy().replace('\\', "/")
+    }
+
     fn write(dir: &Path, name: &str, content: &str) -> PathBuf {
         let path = dir.join(name);
         if let Some(parent) = path.parent() {
@@ -927,6 +941,40 @@ mod tests {
         };
         let report = count_paths(std::slice::from_ref(&dir), &options).unwrap();
         assert_eq!(report.files.len(), 1);
+
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn include_and_exclude_patterns_use_forward_slashes_everywhere() {
+        // Users type `src/nested` on every platform, but Windows renders paths
+        // with backslashes. Both spellings must work, so the same command does
+        // not silently match nothing on one OS.
+        let dir = tempdir("slash-patterns");
+        write(&dir, "src/nested/a.rs", "fn a() {}\n");
+        write(&dir, "src/other/b.rs", "fn b() {}\n");
+
+        let included = Options {
+            include_patterns: vec!["src/nested".to_string()],
+            ..Options::default()
+        };
+        let report = count_paths(std::slice::from_ref(&dir), &included).unwrap();
+        assert_eq!(report.files.len(), 1, "forward-slash include must match");
+
+        let backslashed = Options {
+            include_patterns: vec!["src\\nested".to_string()],
+            ..Options::default()
+        };
+        let report = count_paths(std::slice::from_ref(&dir), &backslashed).unwrap();
+        assert_eq!(report.files.len(), 1, "backslash include must match too");
+
+        let excluded = Options {
+            exclude_paths: vec!["src/nested".to_string()],
+            ..Options::default()
+        };
+        let report = count_paths(std::slice::from_ref(&dir), &excluded).unwrap();
+        assert_eq!(report.files.len(), 1);
+        assert!(slash(&report.files[0].path).ends_with("other/b.rs"));
 
         let _ = fs::remove_dir_all(&dir);
     }

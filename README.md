@@ -227,7 +227,7 @@ The short version:
 ```bash
 cargo fmt --all --check
 cargo clippy --workspace --all-targets -- -D warnings
-cargo test --workspace        # 105 tests
+cargo test --workspace        # 106 tests
 cargo doc --workspace --no-deps --open
 ```
 

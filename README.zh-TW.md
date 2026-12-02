@@ -222,7 +222,7 @@ lcfg --set debug=true --flatten
 ```bash
 cargo fmt --all --check
 cargo clippy --workspace --all-targets -- -D warnings
-cargo test --workspace        # 105 個測試
+cargo test --workspace        # 106 個測試
 cargo doc --workspace --no-deps --open
 ```
 

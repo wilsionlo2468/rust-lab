@@ -151,7 +151,7 @@ comments. Verified identical to `tokei` on the same input.
 |---|---|
 | Languages | 38 |
 | Speed | 350 万行 / 5,156 檔 in **0.17 s** (multi-threaded) |
-| Tests | 105 |
+| Tests | 106 |
 | Dependencies | 3 (`serde`, `serde_json`, `thiserror`) |
 | Binaries skipped | NUL byte in first 8 KiB |
 | Invalid UTF-8 | skipped with a reason, not counted as garbage |
@@ -209,7 +209,7 @@ language-specific branch — every difference is expressed as a field.
 ## Verification
 
 ```bash
-cargo test --workspace        # 105 tests
+cargo test --workspace        # 106 tests
 cargo clippy --workspace --all-targets -- -D warnings
 cargo fmt --all --check
 ```
